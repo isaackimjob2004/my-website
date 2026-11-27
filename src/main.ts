@@ -21,6 +21,47 @@ const crate = new THREE.Mesh(
 crate.position.set(2, 0.5, -2);
 scene.add(crate);
 
+// avatar
+const avatar = new THREE.Group();
+
+const blueMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6 });
+const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
+const blackMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+const orangeMat = new THREE.MeshStandardMaterial({color: 0xf97316 });
+
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.45, 0.5, 8, 16), blueMat);
+body.position.y = 0.7;
+avatar.add(body);
+
+const belly = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 16), whiteMat);
+belly.scale.set(0.9, 1.1, 0.3);
+belly.position.set(0, 0.65, 0.35);
+avatar.add(belly);
+
+const eyeGeo = new THREE.SphereGeometry(0.06, 12, 12);
+const leftEye = new THREE.Mesh(eyeGeo, blackMat);
+leftEye.position.set(-0.16, 0.9, 0.38);
+const rightEye = new THREE.Mesh(eyeGeo, blackMat);
+rightEye.position.set(0.16, 0.9, 0.38);
+avatar.add(leftEye, rightEye);
+
+const beak = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 12), orangeMat);
+beak.rotation.x = Math.PI / 2;
+beak.position.set(0, 0.8, 0.52);
+avatar.add(beak);
+
+const footGeo = new THREE.SphereGeometry(0.14, 12, 12);
+const leftFoot = new THREE.Mesh(footGeo, orangeMat);
+leftFoot.scale.set(0.9, 0.4, 1.4);
+leftFoot.position.set(-0.18, 0.06, 0.12);
+
+const rightFoot = new THREE.Mesh(footGeo, orangeMat);
+rightFoot.scale.set(0.9, 0.4, 1.4);
+rightFoot.position.set(0.18, 0.06, 0.12);
+avatar.add(leftFoot, rightFoot);
+
+scene.add(avatar);
+
 // camera
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 5, 8);
