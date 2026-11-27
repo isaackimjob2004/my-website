@@ -62,6 +62,11 @@ avatar.add(leftFoot, rightFoot);
 
 scene.add(avatar);
 
+// raycaster
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+const targetPosition = new THREE.Vector3();
+
 // camera
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
 camera.position.set(0, 5, 8);
@@ -72,9 +77,34 @@ const renderer = new THREE.WebGLRenderer({ antialias: true});
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 
+// disable right click menu
+renderer.domElement.addEventListener('contextmenu', (event) => {
+  event.preventDefault();
+
+  // normalize pixel coords to Three.js screen space
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObject(floor);
+
+  if (hits.length > 0) {
+    targetPosition.copy(hits[0].point);
+  }
+});
+
 // animation loop
 function animate() {
   requestAnimationFrame(animate);
+  const speed = 0.05;
+  const direction = targetPosition.clone().sub(avatar.position);
+  const distance = direction.length();
+
+  if (distance > 0.05) {
+    avatar.lookAt(targetPosition);
+    direction.normalize().multiplyScalar(Math.min(speed, distance));
+    avatar.position.add(direction);
+  }
   renderer.render(scene, camera);
 }
 animate();
